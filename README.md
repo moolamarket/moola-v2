@@ -1,249 +1,102 @@
-```
-                                           ,dPYb,            
-                                           IP'`Yb            
-                                           I8  8I            
-                                           I8  8'            
-  ,ggg,,ggg,,ggg,     ,ggggg,    ,ggggg,   I8 dP    ,gggg,gg 
- ,8" "8P" "8P" "8,   dP"  "Y8gggdP"  "Y8gggI8dP    dP"  "Y8I 
- I8   8I   8I   8I  i8'    ,8I i8'    ,8I  I8P    i8'    ,8I 
-,dP   8I   8I   Yb,,d8,   ,d8',d8,   ,d8' ,d8b,_ ,d8,   ,d8b,
-8P'   8I   8I   `Y8P"Y8888P"  P"Y8888P"   8P'"Y88P"Y8888P"`Y8
-```
-
-# Moola/Aave Protocol v2
-
-This repository contains the smart contracts source code and markets configuration for Moola/Aave Protocol V2. The repository uses Docker Compose and Hardhat as development enviroment for compilation, testing and deployment tasks.
-
-## What is Moola/Aave?
-
-Moola/Aave is a decentralized non-custodial liquidity markets protocol where users can participate as depositors or borrowers. Depositors provide liquidity to the market to earn a passive income, while borrowers are able to borrow in an overcollateralized (perpetually) or undercollateralized (one-block liquidity) fashion.
-
-## Documentation
-
-The documentation of Aave V2 is in the following [Aave V2 documentation](https://docs.aave.com/developers/v/2.0/) link. At the documentation you can learn more about the protocol, see the contract interfaces, integration guides and audits.
-
-For getting the latest contracts addresses, please check the [Deployed contracts](https://docs.aave.com/developers/v/2.0/deployed-contracts/deployed-contracts) page at the documentation to stay up to date.
-
-A more detailed and technical description of the protocol can be found in this repository, [here](./aave-v2-whitepaper.pdf)
-
-## Audits
-
-- MixBytes (16/09/2020 - 03/12/2020): [report](./audits/Mixbytes-aave-v2-03-12-2020.pdf)
-- PeckShield (29/09/2020 - 03/12/2020) : [report](./audits/Peckshield-aave-v2-03-12-2020-EN.pdf) (Also available in Chinese in the same folder)
-- CertiK (28/09/2020 - 02/12/2020): [report](./audits/Certik-aave-v2-03-12-2020.pdf)
-- Consensys Diligence (09/09/2020 - 09/10/2020): [report](https://consensys.net/diligence/audits/2020/09/aave-protocol-v2/)
-- Certora, formal verification (02/08/2020 - 29/10/2020): [report](./audits/Certora-FV-aave-v2-03-12-2020.pdf)
-- SigmaPrime (January 2021): [report](./audits/SigmaPrime-aave-v2-01-2021.pdf)
-
-## Connect with the community
-
-You can join at the [Discord](http://aave.com/discord) channel or at the [Governance Forum](https://governance.aave.com/) for asking questions about the protocol or talk about Aave with other peers.
-
-## Getting Started
-
-You can install `@aave/protocol-v2` as an NPM package in your Hardhat, Buidler or Truffle project to import the contracts and interfaces:
-
-`npm install @aave/protocol-v2`
-
-Import at Solidity files:
-
-```
-import {ILendingPool} from "@aave/protocol-v2/contracts/interfaces/ILendingPool.sol";
-
-contract Misc {
-
-  function deposit(address pool, address token, address user, uint256 amount) {
-    ILendingPool(pool).deposit(token, amount, user, '0');
-    {...}
-  }
-}
-```
-
-The JSON artifacts with the ABI and Bytecode are also included into the bundled NPM package at `artifacts/` directory.
-
-Import JSON file via Node JS `require`:
-
-```
-const LendingPoolV2Artifact = require('@aave/protocol-v2/artifacts/contracts/protocol/lendingpool/LendingPool.sol/LendingPool.json');
-
-// Log the ABI into console
-console.log(LendingPoolV2Artifact.abi)
-```
-
-## Setup
-
-The repository uses Docker Compose to manage sensitive keys and load the configuration. Prior any action like test or deploy, you must run `docker-compose up` to start the `contracts-env` container, and then connect to the container console via `docker-compose exec contracts-env bash`.
-
-Follow the next steps to setup the repository:
-
-- Install `docker` and `docker-compose`
-- Create an enviroment file named `.env` and fill the next enviroment variables
-
-```
-# Mnemonic, only first address will be used
-MNEMONIC=""
-
-# Add Alchemy or Infura provider keys, alchemy takes preference at the config level
-ALCHEMY_KEY=""
-INFURA_KEY=""
-
-
-# Optional Etherscan key, for automatize the verification of the contracts at Etherscan
-ETHERSCAN_KEY=""
-
-# Optional, if you plan to use Tenderly scripts
-TENDERLY_PROJECT=""
-TENDERLY_USERNAME=""
-
-```
-
-## Markets configuration
-
-The configurations related with the Aave Markets are located at `markets` directory. You can follow the `IAaveConfiguration` interface to create new Markets configuration or extend the current Aave configuration.
-
-Each market should have his own Market configuration file, and their own set of deployment tasks, using the Aave market config and tasks as a reference.
-
-## Test
-
-You can run the full test suite with the following commands:
-
-```
-# In one terminal
-docker-compose up
-
-# Open another tab or terminal
-docker-compose exec contracts-env bash
-
-# A new Bash terminal is prompted, connected to the container
-npm run test
-```
-
-## Deployments
-
-For deploying Aave Protocol V2, you can use the available scripts located at `package.json`. For a complete list, run `npm run` to see all the tasks.
-
-### Kovan deployment
-
-```
-# In one terminal
-docker-compose up
-
-# Open another tab or terminal
-docker-compose exec contracts-env bash
-
-# A new Bash terminal is prompted, connected to the container
-npm run aave:kovan:full:migration
-```
-
-### Mainnet fork deployment
-
-You can deploy Aave Protocol v2 in a forked Mainnet chain using Hardhat built-in fork feature:
-
-```
-docker-compose run contracts-env npm run aave:fork:main
-```
-
-### Deploy Aave into a Mainnet Fork via console
-
-You can deploy Aave into the Hardhat console in fork mode, to interact with the protocol inside the fork or for testing purposes.
-
-Run the console in Mainnet fork mode:
-
-```
-docker-compose run contracts-env npm run console:fork
-```
-
-At the Hardhat console, interact with the Aave protocol in Mainnet fork mode:
-
-```
-// Deploy the Aave protocol in fork mode
-await run('aave:mainnet')
-
-// Or your custom Hardhat task
-await run('your-custom-task');
-
-// After you initialize the HRE via 'set-DRE' task, you can import any TS/JS file
-run('set-DRE');
-
-// Import contract getters to retrieve an Ethers.js Contract instance
-const contractGetters = require('./helpers/contracts-getters'); // Import a TS/JS file
-
-// Lending pool instance
-const lendingPool = await contractGetters.getLendingPool("LendingPool address from 'aave:mainnet' task");
-
-// You can impersonate any Ethereum address
-await network.provider.request({ method: "hardhat_impersonateAccount",  params: ["0xb1adceddb2941033a090dd166a462fe1c2029484"]});
-
-const signer = await ethers.provider.getSigner("0xb1adceddb2941033a090dd166a462fe1c2029484")
-
-// ERC20 token DAI Mainnet instance
-const DAI = await contractGetters.getIErc20Detailed("0x6B175474E89094C44Da98b954EedeAC495271d0F");
-
-// Approve 100 DAI to LendingPool address
-await DAI.connect(signer).approve(lendingPool.address, ethers.utils.parseUnits('100'));
-
-// Deposit 100 DAI
-await lendingPool.connect(signer).deposit(DAI.address, ethers.utils.parseUnits('100'), await signer.getAddress(), '0');
-
-```
-
-## Interact with Aave in Mainnet via console
-
-You can interact with Aave at Mainnet network using the Hardhat console, in the scenario where the frontend is down or you want to interact directly. You can check the deployed addresses at https://docs.aave.com/developers/deployed-contracts.
-
-Run the Hardhat console pointing to the Mainnet network:
-
-```
-docker-compose run contracts-env npx hardhat --network main console
-```
-
-At the Hardhat console, you can interact with the protocol:
-
-```
-// Load the HRE into helpers to access signers
-run("set-DRE")
-
-// Import getters to instance any Aave contract
-const contractGetters = require('./helpers/contracts-getters');
-
-// Load the first signer
-const signer = await contractGetters.getFirstSigner();
-
-// Lending pool instance
-const lendingPool = await contractGetters.getLendingPool("0x7d2768dE32b0b80b7a3454c06BdAc94A69DDc7A9");
-
-// ERC20 token DAI Mainnet instance
-const DAI = await contractGetters.getIErc20Detailed("0x6B175474E89094C44Da98b954EedeAC495271d0F");
-
-// Approve 100 DAI to LendingPool address
-await DAI.connect(signer).approve(lendingPool.address, ethers.utils.parseUnits('100'));
-
-// Deposit 100 DAI
-await lendingPool.connect(signer).deposit(DAI.address, ethers.utils.parseUnits('100'), await signer.getAddress(), '0');
-```
-
-## Transparency
-
-Currently Moola smart contract ecosystem is controlled by the following multisig wallet: `0xd7f77169d5E6a32C5044052F9a49eb94697b25ED`. It requiers 4 signatures out of 10 cosigners to perform any action.
-
-In order to allow batched operations though a multisig, OwnedWallet contract is deployed at `0x313bc86D3D6e86ba164B2B451cB0D9CfA7943e5c` and controlled by the multisig. This contract also acts as a treasury at the moment.
-
-Actions controlled by the multisig:
-
-```
-Adding new assets to the protocol.
-Enabling/disabling borrowing for an reserve.
-Activate/deactivate reserve enabling/disabling all actions.
-Unfreezing/freezing reserve, frozen reserve doesn't allow any new deposit, borrow or rate swap. But allows repayments, liquidations, rate rebalances and withdrawals.
-Modifying reserves configuration parameters: loan to value, liquidation threshold, liquidation bonus, reserve factor, possiblity of stable borrow, default stable borrow rate, interest rate strategy.
-Modifying Lending Pool implementation, changing any protocol logic.
-Modifying Lending Pool Collateral Manager address, changing the logic of liquidation calls.
-Modifying Price Oracle address, changing the logic of reserves price discovery.
-Modifying Lending Rate Oracle address, changing the logic of lending rates discovery.
-Modifying MToken and Stable/Variable Debt tokens implementation for an reserve, changing the logic protocol tokens.
-Changing the Emergency Admin.
-```
-
-Additionaly Moola protocol has an appointed Emergency Admin set to the following externally owned account (simple wallet): `0x643C574128c7C56A1835e021Ad0EcC2592E72624`.
-
-The only action Emergency Admin can perform is pausing/unpausing the whole Moola protocol.
+# Moola Market
+ 
+Moola has ceased operations and is no longer supported. If you still have tokens deposited, the instructions below explain how to access the contracts directly.
+ 
+## Before you start
+ 
+- You need the wallet that holds your Moola deposit (mTokens), connected to Celoscan through a browser wallet such as MetaMask, on the Celo network (chain ID 42220).
+- You need a small amount of CELO in that wallet to pay transaction fees.
+- Only use the contract addresses in this document. Moola will never contact you with a link or ask for your seed phrase.
+- Amounts are entered in raw units: 18 decimals. 1 token = `1000000000000000000`.
+ 
+## Contract addresses
+ 
+| Contract | Address |
+|---|---|
+| Moola v2 Lending Pool (proxy) | `0x970b12522ca9b4054807a2c5b736149a5be6f670` |
+ 
+| Asset | Underlying token address (use this as `asset`) |
+|---|---|
+| CELO | `0x471EcE3750Da237f93B8E339c536989b8978a438` |
+| USDm (formerly cUSD) | `0x765DE816845861e75A25fCA122bb6898B8B1282a` |
+| EURm (formerly cEUR) | `0xD8763CBa276a3738E6DE85b4b3bF5FDed6D6cA73` |
+| BRLm (formerly cREAL) | `0xe8537a3d056DA446677B9E9d6c5dB704EaAb4787` |
+| MOO | `0x17700282592D6917F6A73D0bF8AcCf4D578c131e` |
+ 
+## Withdraw your deposit
+ 
+1. Open https://celoscan.io/address/0x970b12522ca9b4054807a2c5b736149a5be6f670#writeProxyContract
+2. Click **Connect to Web3** and connect your wallet.
+3. Open **withdraw** and enter:
+ 
+| Field | Value |
+|---|---|
+| asset | The underlying token address from the table above (for an mcUSD deposit, use the USDm address) |
+| amount | `115792089237316195423570985008687907853269984665640564039457584007913129639935` to withdraw everything, or a raw amount |
+| to | Your own wallet address |
+ 
+4. Click **Write** and confirm in your wallet.
+5. Repeat for each asset you deposited.
+ 
+The underlying tokens arrive in your wallet and your mTokens are burned. Check the result on your address's **Token Transfers** tab on Celoscan.
+ 
+## If withdraw fails because you still owe a small amount
+ 
+If you borrowed from Moola, a small remaining debt can block your withdrawal (error `6`). Repay it first, then withdraw.
+ 
+### 1. Estimate the amount you owe
+ 
+1. Open your address on Celoscan (https://celoscan.io/address/YOUR_ADDRESS) and open the **Token Holdings** dropdown.
+2. Look for a Moola debt token, named along the lines of "Moola variable debt" plus the asset you borrowed. Its balance is roughly what you owe. It does not include interest added since your last transaction, so the actual debt is slightly higher.
+ 
+[ASSUMPTION: the debt tokens appear in Token Holdings and their names identify the asset. Not yet checked on a live account.]
+ 
+You do not need the exact figure. The repay step below pays off exactly what you owe, as long as your approval and wallet balance cover it.
+ 
+### 2. Approve the pool to take the repayment
+ 
+1. Open the page of the token you borrowed (for example https://celoscan.io/address/0x765DE816845861e75A25fCA122bb6898B8B1282a#writeProxyContract for USDm; if the token has no Write as Proxy tab, use Write Contract).
+2. Connect your wallet and open **approve**:
+ 
+| Field | Value |
+|---|---|
+| spender | `0x970b12522ca9b4054807a2c5b736149a5be6f670` |
+| amount | Your estimate from step 1 plus 5%, in raw units. If you are unsure, enter your full wallet balance of that token. |
+ 
+3. Click **Write**, confirm, and wait for it to confirm on chain. Your wallet needs to hold at least the amount you owe.
+ 
+### 3. Repay
+ 
+1. Go back to https://celoscan.io/address/0x970b12522ca9b4054807a2c5b736149a5be6f670#writeProxyContract and open **repay**:
+ 
+| Field | Value |
+|---|---|
+| asset | The address of the token you borrowed |
+| amount | `115792089237316195423570985008687907853269984665640564039457584007913129639935` to repay the full debt |
+| rateMode | `2` (variable) |
+| onBehalfOf | Your own wallet address |
+ 
+2. Click **Write** and confirm. If it fails, your approval or wallet balance is below what you owe: approve or acquire more of the token and try again. If it fails with error `15`, set rateMode to `1` (stable) and try again.
+3. Go back to **Withdraw your deposit**. If the withdrawal now succeeds, the debt is cleared.
+ 
+## Deposits held in Ubeswap liquidity pools
+ 
+If your mTokens are in a Ubeswap pool (for example the mcUSD/mCEUR pool `0xF94fEA0C87D2b357DC72b743b45A8cB682b0716E`), take them out of the pool first:
+ 
+1. If your LP tokens are staked in a farm, call **exit** on the farm contract's Write Contract tab.
+2. On the LP token's Write Contract tab, call **approve** with spender `0xE3D8bd6Aed4F159bc8000a9cD47CffDb95F96121` (Ubeswap router) and your raw LP balance (read it with **balanceOf** on the Read Contract tab).
+3. On the router's Write Contract tab, call **removeLiquidity** with the pool's two token addresses, your raw LP balance as `liquidity`, `0` for both minimums, your address as `to`, and `4102444800` as `deadline`.
+4. You now hold mTokens. Follow **Withdraw your deposit** above.
+ 
+Never send LP tokens to the pool contract itself, and never call `burn` on it directly.
+ 
+## Error codes
+ 
+| Error | Meaning |
+|---|---|
+| `4` | The pool does not currently hold enough of that asset. Try a smaller amount or try again later. |
+| `5` | The amount is more than your deposit. Use the max value above. |
+| `6` | You still have an outstanding debt. Repay it first. |
+| `15` | No debt of that rate type. Switch rateMode between `2` and `1`. |
+| `64` | The pool is paused. Withdrawals are not possible until it is unpaused. |
+ 
