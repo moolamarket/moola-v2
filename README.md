@@ -6,7 +6,7 @@ Moola has ceased operations and is no longer supported. If you still have tokens
  
 - You need the wallet that holds your Moola deposit (mTokens), connected to Celoscan through a browser wallet such as MetaMask, on the Celo network (chain ID 42220).
 - You need a small amount of CELO in that wallet to pay transaction fees.
-- Only use the contract addresses in this document. Moola will never contact you with a link or ask for your seed phrase.
+- Only use the contract addresses in this document. 
 - Amounts are entered in raw units: 18 decimals. 1 token = `1000000000000000000`.
  
 ## Contract addresses
@@ -26,7 +26,7 @@ Moola has ceased operations and is no longer supported. If you still have tokens
 ## Withdraw your deposit
  
 1. Open https://celoscan.io/address/0x970b12522ca9b4054807a2c5b736149a5be6f670#writeProxyContract
-2. Click **Connect to Web3** and connect your wallet.
+2. Click **Connect Wallet** and connect your wallet.
 3. Open **withdraw** and enter:
  
 | Field | Value |
@@ -44,12 +44,10 @@ The underlying tokens arrive in your wallet and your mTokens are burned. Check t
  
 If you borrowed from Moola, a small remaining debt can block your withdrawal (error `6`). Repay it first, then withdraw.
  
-### 1. Estimate the amount you owe
+### 1. Find the amount you owe
  
 1. Open your address on Celoscan (https://celoscan.io/address/YOUR_ADDRESS) and open the **Token Holdings** dropdown.
 2. Look for a Moola debt token, named along the lines of "Moola variable debt" plus the asset you borrowed. Its balance is roughly what you owe. It does not include interest added since your last transaction, so the actual debt is slightly higher.
- 
-[ASSUMPTION: the debt tokens appear in Token Holdings and their names identify the asset. Not yet checked on a live account.]
  
 You do not need the exact figure. The repay step below pays off exactly what you owe, as long as your approval and wallet balance cover it.
  
@@ -61,7 +59,7 @@ You do not need the exact figure. The repay step below pays off exactly what you
 | Field | Value |
 |---|---|
 | spender | `0x970b12522ca9b4054807a2c5b736149a5be6f670` |
-| amount | Your estimate from step 1 plus 5%, in raw units. If you are unsure, enter your full wallet balance of that token. |
+| amount | Your amount from step 1, in raw units. If you are unsure, enter your full wallet balance of that token. |
  
 3. Click **Write**, confirm, and wait for it to confirm on chain. Your wallet needs to hold at least the amount you owe.
  
