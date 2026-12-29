@@ -5,7 +5,7 @@ Moola has ceased operations and is no longer supported. If you still have tokens
 ## Before you start
  
 - You need the wallet that holds your Moola deposit (mTokens), connected to Celoscan through a browser wallet such as MetaMask, on the Celo network (chain ID 42220).
-- You need a small amount of CELO in that wallet to pay transaction fees.
+- You need CELO or another supported gas fee token in that wallet to pay transaction fees.
 - Only use the contract addresses in this document. 
 - Amounts are entered in raw units: 18 decimals. 1 token = `1000000000000000000`.
  
@@ -38,11 +38,9 @@ Moola has ceased operations and is no longer supported. If you still have tokens
 4. Click **Write** and confirm in your wallet.
 5. Repeat for each asset you deposited.
  
-The underlying tokens arrive in your wallet and your mTokens are burned. Check the result on your address's **Token Transfers** tab on Celoscan.
+## If withdraw fails because you still owe debt
  
-## If withdraw fails because you still owe a small amount
- 
-If you borrowed from Moola, a small remaining debt can block your withdrawal (error `6`). Repay it first, then withdraw.
+If you borrowed from Moola, a remaining debt can block your withdrawal (error `6`). Repay it first, then withdraw.
  
 ### 1. Find the amount you owe
  
@@ -74,7 +72,7 @@ You do not need the exact figure. The repay step below pays off exactly what you
 | rateMode | `2` (variable) |
 | onBehalfOf | Your own wallet address |
  
-2. Click **Write** and confirm. If it fails, your approval or wallet balance is below what you owe: approve or acquire more of the token and try again. If it fails with error `15`, set rateMode to `1` (stable) and try again.
+2. Click **Write** and confirm. If it fails because your approval or wallet balance is below what you owe: approve or acquire more of the token and try again. If it fails with error `15`, set rateMode to `1` (stable) and try again.
 3. Go back to **Withdraw your deposit**. If the withdrawal now succeeds, the debt is cleared.
  
 ## Deposits held in Ubeswap liquidity pools
